@@ -20,7 +20,14 @@ export default function Login() {
         <span className="tag">PARKING MANAGEMENT PORTAL</span>
         <h1>Keep parking moving.</h1>
         <p>Manage arrivals, departures and parking spaces from one workspace.</p>
-        <div className="lot" aria-hidden="true">{Array.from({ length: 10 }, (_, i) => <span key={i} className={[0, 4, 8].includes(i) ? 'car' : ''} />)}</div>
+        <div className="lot" aria-hidden="true">
+          {[[0, 4], [3]].map((occ, r) => (
+            <div key={r} className="lotblock">
+              <div className="lotrow">{[0, 1, 2, 3, 4].map((i) => <span key={i} className={`bay ${occ.includes(i) ? 'taken' : ''} ${r === 0 && i === 2 ? 'pick' : ''}`}>{occ.includes(i) && <b className="car"><i /></b>}</span>)}</div>
+              {r === 0 && <div className="lotlane"><u /><em>▶</em></div>}
+            </div>
+          ))}
+        </div>
         <div className="legend"><span><i className="free" /> Available space</span><span><i className="occ" /> Occupied space</span></div>
         <footer><span>PARKFLOW / OPERATIONS</span><span>CENTRAL GARAGE</span></footer>
       </section>
