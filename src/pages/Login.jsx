@@ -9,15 +9,16 @@ const Shield = () => <Ico><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3
 const Logo = () => <div className="lg-brand"><span className="lg-logo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#0f1b3d" strokeWidth="3.2" strokeLinejoin="round" aria-hidden="true"><path d="M8 20V4h5a5 5 0 010 10H8" /></svg></span>ParkFlow</div>
 export default function Login() {
   const { login } = useParking()
-  const [id, setId] = useState(''), [pw, setPw] = useState(''), [show, setShow] = useState(false), [err, setErr] = useState({})
+  const [role, setRole] = useState(''), [id, setId] = useState(''), [pw, setPw] = useState(''), [show, setShow] = useState(false), [err, setErr] = useState({})
   const submit = (e) => {
     e.preventDefault()
     const er = {}
+    if (!role) er.role = 'Choose your role.'
     if (!id.trim()) er.id = 'Enter your email or phone number.'
     else if (!/^\S+@\S+\.\S+$/.test(id) && !/^\+?\d{9,13}$/.test(id.replace(/\s/g, ''))) er.id = 'Enter a valid email or phone number.'
     if (!pw) er.pw = 'Enter your password.'
     else if (pw.length < 6) er.pw = 'Password must be at least 6 characters.'
-    if (!er.id && !er.pw) { const m = login(id, pw); if (m) er.form = m }
+    if (!er.role && !er.id && !er.pw) { const m = login(id, pw, role); if (m) er.form = m }
     setErr(er)
   }
   return (
@@ -38,6 +39,12 @@ export default function Login() {
           <div className="lg-mbrand"><Logo /></div>
           <h2>Welcome back</h2><p className="lg-sub">Sign in to start your parking shift.</p>
           {err.form && <div className="alert" role="alert">{err.form}</div>}
+          <label className="lg-field"><span>Sign in as</span>
+            <select value={role} onChange={(e) => setRole(e.target.value)} name="parkflow-login-role">
+              <option value="">Choose your role</option>
+              {[...new Set(['Owner', 'Manager', 'Parking attendant', 'Cashier'])].map((item) => <option key={item} value={item}>{item}</option>)}
+            </select>
+            {err.role && <em role="alert">{err.role}</em>}</label>
           <label className="lg-field"><span>Email or phone number</span>
             <div className="lg-input"><Mail /><input value={id} onChange={(e) => setId(e.target.value)} placeholder="Enter your email or phone number" autoComplete="off" name="parkflow-login-id" /></div>
             {err.id && <em role="alert">{err.id}</em>}</label>

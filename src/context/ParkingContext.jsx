@@ -9,10 +9,11 @@ export function ParkingProvider({ children }) {
   const parked = sessions.filter((s) => s.status === 'Parked')
   const taken = new Set(parked.map((s) => s.slot))
   const stats = { total: SLOTS.length, occupied: taken.size, available: SLOTS.length - taken.size, active: parked.length }
-  const login = (id, pw) => {
+  const login = (id, pw, role) => {
     const u = USERS.find((x) => x.email === id.trim().toLowerCase() || x.phone === id.replace(/\s/g, ''))
     if (!u) return 'No account matches that email or phone number.'
     if (pw !== PASSWORD) return 'Incorrect password. Try again.'
+    if (u.role !== role) return 'These sign-in details do not match the selected role.'
     setUser({ ...u, key: u.key || u.role }); return null
   }
   const register = (f) => {

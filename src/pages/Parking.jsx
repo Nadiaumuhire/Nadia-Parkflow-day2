@@ -9,7 +9,7 @@ export default function Parking({ go }) {
   const plateOf = (id) => parked.find((s) => s.slot === id)?.plate
   const s = sel && parked.find((x) => x.slot === sel)
   return (<>
-    <PageHead title="Parking management" sub="Find open spaces and check the vehicles parked in each spot." action={<button className="btn primary" onClick={() => go('register')}>+ Register vehicle</button>} />
+    <PageHead title="Vehicle management" sub="Find open spaces and check the vehicles parked in each spot." action={<button className="btn primary" onClick={() => go('register')}>+ Register vehicle</button>} />
     <div className="between wrap"><div className="tabs">{['A', 'B'].map((l) => <button key={l} className={level === l ? 'on' : ''} onClick={() => { setLevel(l); setSel(null) }}>Level {l} · 12</button>)}</div>
       <div className="actions"><Badge tone="green">{stats.available} available</Badge><Badge tone="orange">{stats.occupied} occupied</Badge></div></div>
     <div className="two wide-left">
