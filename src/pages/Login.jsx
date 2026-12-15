@@ -34,15 +34,15 @@ export default function Login() {
         <footer><span>PARKFLOW / OPERATIONS</span><span>CENTRAL GARAGE</span></footer>
       </section>
       <div className="lg-pane">
-        <form className="lg-form" onSubmit={submit} noValidate>
+        <form className="lg-form" onSubmit={submit} noValidate autoComplete="off">
           <div className="lg-mbrand"><Logo /></div>
           <h2>Welcome back</h2><p className="lg-sub">Sign in to start your parking shift.</p>
           {err.form && <div className="alert" role="alert">{err.form}</div>}
           <label className="lg-field"><span>Email or phone number</span>
-            <div className="lg-input"><Mail /><input value={id} onChange={(e) => setId(e.target.value)} placeholder="Enter your email or phone number" autoComplete="username" /></div>
+            <div className="lg-input"><Mail /><input value={id} onChange={(e) => setId(e.target.value)} placeholder="Enter your email or phone number" autoComplete="off" name="parkflow-login-id" /></div>
             {err.id && <em role="alert">{err.id}</em>}</label>
           <label className="lg-field"><span>Password</span>
-            <div className="lg-input"><Lock /><input type={show ? 'text' : 'password'} value={pw} onChange={(e) => setPw(e.target.value)} placeholder="Enter your password" autoComplete="current-password" />
+            <div className="lg-input"><Lock /><input type={show ? 'text' : 'password'} value={pw} onChange={(e) => setPw(e.target.value)} placeholder="Enter your password" autoComplete="new-password" name="parkflow-login-pw" />
               <button type="button" className="lg-eye" aria-label={show ? 'Hide password' : 'Show password'} onClick={() => setShow(!show)}><Eye off={show} /></button></div>
             {err.pw && <em role="alert">{err.pw}</em>}</label>
           <div className="lg-row"><label className="lg-check"><input type="checkbox" />Remember me</label><a href="#forgot">Forgot password?</a></div>
