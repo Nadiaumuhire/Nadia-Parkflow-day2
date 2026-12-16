@@ -60,11 +60,11 @@ export default function Exit({ go }) {
     }
   }
 
-  const confirmMobilePayment = async () => {
+  const resolveMobilePayment = async (success) => {
     setBusy(true)
     setMessage('')
     try {
-      const result = await confirmPayment(receipt.paymentId, true)
+      const result = await confirmPayment(receipt.paymentId, success)
       setReceipt({ ...receipt, ...result })
       if (result.status === 'SUCCESS') {
         setDone(found)
@@ -81,9 +81,10 @@ export default function Exit({ go }) {
   return (<>
     <PageHead title="Process vehicle exit" sub="Find the active parking session, collect payment, and release the space." />
     {done && <div className="notice">Payment successful. {done.plate} left space {done.slot}. <button className="link" onClick={() => go('parking')}>View parking map →</button></div>}
-    {receipt && <div className="card ticket" role="status"><Badge tone={receipt.status === 'SUCCESS' ? 'green' : 'orange'}>{receipt.status === 'SUCCESS' ? 'Payment confirmed' : 'Payment pending'}</Badge>
+    {receipt && <div className="card ticket" role="status"><Badge tone={receipt.status === 'SUCCESS' ? 'green' : receipt.status === 'FAILED' ? 'gray' : 'orange'}>{receipt.status === 'SUCCESS' ? 'Payment confirmed' : receipt.status === 'FAILED' ? 'Payment failed' : 'Payment pending'}</Badge>
       <h2>Receipt · {receipt.ticket}</h2><dl><dt>Amount</dt><dd>{money(receipt.amount)}</dd><dt>Method</dt><dd>{receipt.method?.replace('_', ' ')}</dd><dt>Reference</dt><dd>{receipt.transactionReference || 'Awaiting confirmation'}</dd><dt>Status</dt><dd>{receipt.status}</dd></dl>
-      {receipt.status === 'PENDING' && <><p className="muted">Simulated mobile-money payment. Confirm it only after receiving payment confirmation.</p><button className="btn primary" disabled={busy} onClick={confirmMobilePayment}>{busy ? 'Confirming…' : 'Confirm simulated payment'}</button></>}</div>}
+      {receipt.status === 'PENDING' && <><p className="muted">Simulated mobile-money payment. Confirm only after receiving payment confirmation.</p><button className="btn primary" disabled={busy} onClick={() => resolveMobilePayment(true)}>{busy ? 'Updating…' : 'Confirm simulated payment'}</button> <button className="btn" disabled={busy} onClick={() => resolveMobilePayment(false)}>Simulate failed payment</button></>}
+      {receipt.status === 'FAILED' && <p className="muted">The session remains active and its space stays occupied. You can retry payment below.</p>}</div>}
     <div className="card"><h3>Find an active vehicle</h3>
       <form className="searchrow" onSubmit={find}><input aria-label="Plate number" placeholder="RDA 381M" value={query} onChange={(event) => setQuery(event.target.value)} /><button className="btn primary" disabled={busy}>{busy ? 'Searching…' : 'Find vehicle'}</button></form>
       {message && <p className="empty" role="alert">{message}</p>}</div>

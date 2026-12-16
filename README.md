@@ -56,7 +56,7 @@ ParkFlow authenticates against active accounts already in the `users` table. Exi
 - `GET/POST /api/users`, `PATCH /api/users/:id/status`
 - `GET /api/payments`, `GET /api/audit-logs`
 
-Cash payments complete the session immediately. Mobile-money payments remain pending until an authorized user confirms the simulated result. A parking space is released only after successful payment.
+Authorized staff can record cash payments or simulated Mobile Money payments. Cash payments are recorded as successful and complete the session immediately. Mobile Money payments remain pending until an authorized user confirms success or marks the simulated attempt failed. Failed payments leave the session active and its space occupied so payment can be retried. A parking space is released only after successful payment.
 
 ## Development checks
 
