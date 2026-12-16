@@ -12,11 +12,22 @@ export default function Login() {
   const { login, loadError } = useParking()
   const [roles, setRoles] = useState([]), [role, setRole] = useState(''), [id, setId] = useState(''), [pw, setPw] = useState('')
   const [show, setShow] = useState(false), [err, setErr] = useState({}), [submitting, setSubmitting] = useState(false)
+  const [rolesError, setRolesError] = useState(''), [rolesLoading, setRolesLoading] = useState(true), [retry, setRetry] = useState(0)
   useEffect(() => {
+    let active = true
+    setRolesLoading(true)
     api('/auth/roles')
-      .then(setRoles)
-      .catch((error) => setErr((current) => ({ ...current, form: error.message })))
-  }, [])
+      .then((result) => {
+        if (!active) return
+        setRoles(result)
+        setRolesError(result.length ? '' : 'No roles are configured in the database.')
+      })
+      .catch((error) => {
+        if (active) setRolesError(`${error.message} Start the API with "npm run server" in a second terminal, then retry.`)
+      })
+      .finally(() => { if (active) setRolesLoading(false) })
+    return () => { active = false }
+  }, [retry])
   const submit = async (e) => {
     e.preventDefault()
     const er = {}
@@ -52,10 +63,11 @@ export default function Login() {
           <h2>Welcome back</h2><p className="lg-sub">Sign in to start your parking shift.</p>
           {(err.form || loadError) && <div className="notice" role="alert">{err.form || loadError}</div>}
           <label className="lg-field"><span>Sign in as</span>
-            <select value={role} onChange={(e) => setRole(e.target.value)} name="parkflow-login-role">
-              <option value="">Choose your role</option>
+            <select value={role} onChange={(e) => setRole(e.target.value)} name="parkflow-login-role" disabled={rolesLoading || !roles.length}>
+              <option value="">{rolesLoading ? 'Loading roles…' : 'Choose your role'}</option>
               {roles.map((item) => <option key={item.role_id} value={item.role_id}>{item.role_name}</option>)}
             </select>
+            {rolesError && <em role="alert">{rolesError} <button type="button" className="link" onClick={() => setRetry((value) => value + 1)}>Retry</button></em>}
             {err.role && <em role="alert">{err.role}</em>}</label>
           <label className="lg-field"><span>Email or phone number</span>
             <div className="lg-input"><Mail /><input value={id} onChange={(e) => setId(e.target.value)} placeholder="Enter your email or phone number" autoComplete="off" name="parkflow-login-id" /></div>
@@ -65,7 +77,7 @@ export default function Login() {
               <button type="button" className="lg-eye" aria-label={show ? 'Hide password' : 'Show password'} onClick={() => setShow(!show)}><Eye off={show} /></button></div>
             {err.pw && <em role="alert">{err.pw}</em>}</label>
           <div className="lg-row"><label className="lg-check"><input type="checkbox" />Remember me</label><a href="#forgot">Forgot password?</a></div>
-          <button className="lg-btn" disabled={submitting || !roles.length}>{submitting ? 'Signing in…' : 'Sign in'} <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
+          <button className="lg-btn" disabled={submitting || rolesLoading || !roles.length}>{submitting ? 'Signing in…' : 'Sign in'} <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
           <p className="lg-note"><Shield />For authorized parking attendants only</p>
         </form>
       </div>

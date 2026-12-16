@@ -18,7 +18,7 @@ const uploadsDir = path.resolve('uploads')
 const roles = {
   managers: ['Owner', 'Manager'],
   operations: ['Owner', 'Manager', 'Attendant'],
-  payments: ['Owner', 'Manager', 'Cashier']
+  payments: ['Owner', 'Manager', 'Attendant', 'Cashier']
 }
 const asyncRoute = (handler) => (req, res, next) => Promise.resolve(handler(req, res, next)).catch(next)
 const fail = (status, message) => Object.assign(new Error(message), { status })

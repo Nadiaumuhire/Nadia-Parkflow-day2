@@ -19,6 +19,7 @@ describe('parking fee calculations', () => {
 describe('database value mapping', () => {
   it('maps database role and vehicle values to application roles and types', () => {
     expect(normalizeRole('Parking Attendant')).toBe('Attendant')
+    expect(normalizeRole('ADMIN')).toBe('Owner')
     expect(normalizeVehicleType('SUV')).toBe('CAR')
     expect(normalizeVehicleType('Motorcycle')).toBe('MOTORCYCLE')
     expect(normalizeVehicleType('unknown')).toBe('')

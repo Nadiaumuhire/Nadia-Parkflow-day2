@@ -14,7 +14,7 @@ export function calculateParkingFee(entryTime, exitTime, hourlyRate, graceMinute
 
 export function normalizeRole(roleName = '') {
   const role = roleName.trim().toLowerCase()
-  if (role.includes('owner')) return 'Owner'
+  if (role.includes('owner') || role === 'admin') return 'Owner'
   if (role.includes('manager')) return 'Manager'
   if (role.includes('cashier')) return 'Cashier'
   if (role.includes('attendant')) return 'Attendant'

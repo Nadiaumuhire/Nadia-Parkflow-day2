@@ -3,7 +3,7 @@ export const NAV = [
   { id: 'register', label: 'Register vehicle', icon: '＋', roles: ['Owner', 'Manager', 'Attendant'] },
   { id: 'parking', label: 'Vehicle management', icon: '▤', roles: ['Owner', 'Manager', 'Attendant', 'Cashier'] },
   { id: 'records', label: 'Vehicle records', icon: '☰', roles: ['Owner', 'Manager', 'Attendant', 'Cashier'] },
-  { id: 'exit', label: 'Process exit', icon: '⇥', roles: ['Owner', 'Manager', 'Cashier'] },
+  { id: 'exit', label: 'Process exit', icon: '⇥', roles: ['Owner', 'Manager', 'Attendant', 'Cashier'] },
   { id: 'reports', label: 'Reports', icon: '◔', roles: ['Owner', 'Manager'] }
 ]
 export const TYPES = [

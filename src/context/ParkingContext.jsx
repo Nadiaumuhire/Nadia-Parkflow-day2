@@ -118,9 +118,18 @@ export function ParkingProvider({ children }) {
     return receipt
   }
 
+  const addSlot = async ({ floorId, slotNumber, slotType }) => {
+    const result = await api('/slots', {
+      method: 'POST',
+      body: JSON.stringify({ floorId, slotNumber, slotType })
+    })
+    await refreshData()
+    return result.slotId
+  }
+
   const value = {
     sessions, slots, floors, parked, taken, stats, user, ready, loadError,
-    login, logout, register, checkout, quote, confirmPayment, refreshData
+    login, logout, register, checkout, quote, confirmPayment, addSlot, refreshData
   }
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }
