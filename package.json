@@ -3,13 +3,13 @@
   "version": "1.0.0",
   "private": true,
   "description": "ParkFlow parking management portal with a React frontend and MySQL API.",
-  "homepage": "https://github.com/parkflow/REPOSITORY#readme",
+  "homepage": "https://github.com/Nadiaumuhire/Nadia-Parkflow-day2#readme",
   "bugs": {
-    "url": "https://github.com/parkflow/REPOSITORY/issues"
+    "url": "https://github.com/Nadiaumuhire/Nadia-Parkflow-day2/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/parkflow/REPOSITORY.git"
+    "url": "git+https://github.com/Nadiaumuhire/Nadia-Parkflow-day2.git"
   },
   "license": "ISC",
   "author": "",

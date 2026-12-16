@@ -58,6 +58,25 @@ ParkFlow authenticates against active accounts already in the `users` table. Exi
 
 Authorized staff can record cash payments or simulated Mobile Money payments. Cash payments are recorded as successful and complete the session immediately. Mobile Money payments remain pending until an authorized user confirms success or marks the simulated attempt failed. Failed payments leave the session active and its space occupied so payment can be retried. A parking space is released only after successful payment.
 
+## Railway deployment
+
+The Express API serves the built React app in production, so one Railway web service can host both. Add a Railway MySQL service in the same project and deploy this repository's `day2-backend` branch.
+
+Set the web service build command to `npm ci --include=dev && npm run build` and the start command to `npm run server`. Add these variables to the web service, using Railway variable references to the MySQL service (named `MySQL` here):
+
+```text
+NODE_ENV=production
+DB_HOST=${{MySQL.MYSQLHOST}}
+DB_PORT=${{MySQL.MYSQLPORT}}
+DB_NAME=parkflow
+DB_USER=${{MySQL.MYSQLUSER}}
+DB_PASSWORD=${{MySQL.MYSQLPASSWORD}}
+JWT_SECRET=<a private random value of at least 32 characters>
+CLIENT_ORIGIN=https://<your-Railway-public-domain>
+```
+
+Railway provides `PORT`; do not hard-code it. Initialize the MySQL database from `database/schema.sql` before the service health check can pass. The development `database/seed.sql` includes shared demo credentials and must not be used unchanged for a public deployment. Create production accounts with unique passwords before making the service public. If vehicle photos should persist across deployments, attach a Railway volume mounted at `/app/uploads`.
+
 ## Development checks
 
 ```powershell

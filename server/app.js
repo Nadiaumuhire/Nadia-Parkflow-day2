@@ -15,6 +15,7 @@ import { calculateParkingFee, normalizeRole, normalizeVehicleType, toClientSessi
 
 const app = express()
 const uploadsDir = path.resolve('uploads')
+if (config.production) app.set('trust proxy', 1)
 const roles = {
   managers: ['Owner', 'Manager'],
   operations: ['Owner', 'Manager', 'Attendant'],
@@ -657,6 +658,17 @@ app.get('/api/audit-logs', authenticate, allowRoles(roles.managers), asyncRoute(
   )
   res.json(rows)
 }))
+
+if (config.production) {
+  const clientDir = path.resolve('dist')
+  app.use(express.static(clientDir))
+  app.get('*', (req, res, next) => {
+    if (req.path === '/api' || req.path.startsWith('/api/')) return next()
+    res.sendFile(path.join(clientDir, 'index.html'), (error) => {
+      if (error) next(error)
+    })
+  })
+}
 
 app.use((req, res, next) => next(fail(404, 'API route not found.')))
 
