@@ -1,35 +1,67 @@
-# ParkFlow – Parking Management Portal (Day 1 Frontend)
+# ParkFlow
 
-React + Vite implementation of the approved ParkFlow UI/UX design. HTML5, CSS3, JavaScript and React only; data is mock data held in React state (no backend or database).
+ParkFlow is a React parking-management portal backed by an Express API and MySQL. The database setup and development seed are included in `database/schema.sql` and `database/seed.sql`.
 
-## Run
+## Requirements
+
+- Node.js 18 or newer
+- MySQL
+- The ParkFlow tables created from `database/schema.sql`: `roles`, `users`, `parking_floors`, `parking_slots`, `vehicles`, `pricing_rules`, `parking_sessions`, `payments`, and `audit_logs`
+
+## Local setup
+
+In PowerShell, copy the example environment file and edit the local copy:
+
+```powershell
+Copy-Item .env.example .env
 ```
+
+Set `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD` for your local MySQL account. Replace `JWT_SECRET` with a random string of at least 32 characters. Keep `.env` private; it is ignored by Git.
+
+Install dependencies:
+
+```powershell
 npm install
-cp .env.example .env
-npm run dev      # development
-npm run lint     # ESLint
-npm test         # Vitest
-npm run build    # production build
 ```
 
-## Demo accounts (password `Park@1234`)
-| Role | Email | Phone |
-|---|---|---|
-| Owner | owner@parkflow.rw | 0788000001 |
-| Manager | manager@parkflow.rw | 0788000002 |
-| Attendant | nadia@parkflow.rw | 0788000003 |
-| Cashier | cashier@parkflow.rw | 0788000004 |
+Create the database schema and development records:
 
-Role-aware menu: Attendant = all operations; Cashier = Dashboard, Vehicle records, Process exit; Manager/Owner = everything plus Reports.
+```powershell
+mysql -u root -p < database/schema.sql
+mysql -u root -p < database/seed.sql
+```
 
-## Features
-Login (show/hide password, validation, simulated logout) · Dashboard (live stats, chart, activity) · Register vehicle (validation, duplicate and occupied-slot prevention, photo preview/removal, entry ticket) · Parking management (24 slots, All/Available/Occupied filter) · Vehicle records (search, status) · Process exit · Reports (date and lot filters, summary cards, search, CSV export) · Responsive layout · PWA manifest.
+The development seed uses MySQL and bcrypt password hashing. It creates one account for each role; every development account uses `ParkFlow123!`. Change or remove these accounts before deployment.
 
-## Structure
-`src/components` shared UI · `src/pages` screens · `src/context` state · `src/utils.js` helpers (tested) · `src/data.js` mock data.
+Run the API and frontend in separate terminals:
 
-## Git
-Branch `day1-frontend`; GitHub Actions runs lint, tests and build (`.github/workflows/ci.yml`).
+```powershell
+npm run server
+npm run dev
+```
 
-## Testing evidence
-Manual checklist: login errors, stats update after registration, slot filters, duplicate plate, occupied slot blocked, photo preview/remove, session search, report filters, CSV export, 360/768/1280px layouts. Automated: `src/utils.test.js`.
+Open `http://localhost:5173`. Check the database connection at `http://localhost:3001/api/health`; a successful response is `{"status":"ok","database":"connected"}`.
+
+ParkFlow authenticates against active accounts already in the `users` table. Existing bcrypt password hashes are verified; a legacy plaintext password is replaced with a bcrypt hash after that user's successful sign-in. There are no hard-coded demo accounts.
+
+## Main API
+
+- `GET /api/health` — database connectivity
+- `GET /api/auth/roles`, `POST /api/auth/login`, `GET /api/auth/me`, `POST /api/auth/logout`
+- `GET /api/dashboard`, `GET /api/reports`, `GET /api/sessions`
+- `POST /api/sessions` — register a vehicle and occupy its slot atomically
+- `GET /api/sessions/:id/quote`, `POST /api/sessions/:id/checkout`
+- `POST /api/payments/:id/confirm` — confirm the simulated mobile-money payment
+- `GET/POST/PATCH /api/floors`, `GET/POST/PATCH /api/slots`
+- `GET/POST /api/users`, `PATCH /api/users/:id/status`
+- `GET /api/payments`, `GET /api/audit-logs`
+
+Cash payments complete the session immediately. Mobile-money payments remain pending until an authorized user confirms the simulated result. A parking space is released only after successful payment.
+
+## Development checks
+
+```powershell
+npm run lint
+npm test
+npm run build
+```

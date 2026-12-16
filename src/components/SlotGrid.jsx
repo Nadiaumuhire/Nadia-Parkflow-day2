@@ -1,12 +1,13 @@
-import { SLOTS } from '../data.js'
-export default function SlotGrid({ level, filter = 'all', selected, onSelect, plateOf, allowOccupied = true, taken }) {
-  const slots = SLOTS.filter((s) => s.level === level).filter((s) => filter === 'all' || (filter === 'available') === !taken.has(s.id))
-  const row = (arr) => <div className="slots">{arr.map((s) => {
-    const occ = taken.has(s.id), blocked = occ && !allowOccupied
-    return <button key={s.id} disabled={blocked} aria-pressed={selected === s.id} className={`slot ${occ ? 'occ' : 'free'} ${selected === s.id ? 'sel' : ''}`} onClick={() => onSelect(s.id)}>
-      <b>{s.id}</b><i>{occ ? '🚗' : '▢'}</i><span>{occ ? plateOf(s.id) : 'Available'}</span></button>
+export default function SlotGrid({ slots, filter = 'all', selected, onSelect }) {
+  const visible = slots.filter((slot) => filter === 'all' || slot.status === filter.toUpperCase())
+  const row = (arr) => <div className="slots">{arr.map((slot) => {
+    const occupied = slot.status === 'OCCUPIED'
+    const available = slot.status === 'AVAILABLE' && slot.type !== 'DISABLED'
+    const state = occupied ? 'occ' : available ? 'free' : 'unavailable'
+    return <button key={slot.id} aria-pressed={String(selected) === String(slot.id)} className={`slot ${state} ${String(selected) === String(slot.id) ? 'sel' : ''}`} onClick={() => onSelect(slot.id)}>
+      <b>{slot.label}</b><i>{occupied ? '🚗' : '▢'}</i><span>{occupied ? slot.plate : available ? 'Available' : slot.status.toLowerCase()}</span></button>
   })}</div>
-  if (!slots.length) return <p className="empty">No {filter} spaces on this level.</p>
-  const half = Math.ceil(slots.length / 2)
-  return <div className="grid-wrap">{row(slots.slice(0, half))}{slots.length > 1 && <div className="lane">ENTRY ─────── DRIVE LANE ─────── EXIT</div>}{row(slots.slice(half))}</div>
+  if (!visible.length) return <p className="empty">No {filter} spaces on this level.</p>
+  const half = Math.ceil(visible.length / 2)
+  return <div className="grid-wrap">{row(visible.slice(0, half))}{visible.length > 1 && <div className="lane">ENTRY ─────── DRIVE LANE ─────── EXIT</div>}{row(visible.slice(half))}</div>
 }

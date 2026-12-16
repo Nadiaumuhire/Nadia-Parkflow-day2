@@ -1,0 +1,83 @@
+{
+  "info": {
+    "name": "ParkFlow API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3001/api" },
+    { "key": "sessionId", "value": "1" },
+    { "key": "paymentId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+    },
+    {
+      "name": "Roles",
+      "request": { "method": "GET", "url": "{{baseUrl}}/auth/roles" }
+    },
+    {
+      "name": "Login",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"identifier\": \"owner@parkflow.local\",\n  \"password\": \"ParkFlow123!\",\n  \"roleId\": 1\n}"
+        },
+        "url": "{{baseUrl}}/auth/login"
+      }
+    },
+    {
+      "name": "Dashboard",
+      "request": { "method": "GET", "url": "{{baseUrl}}/dashboard" }
+    },
+    {
+      "name": "Create Session",
+      "request": {
+        "method": "POST",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            { "key": "plate", "value": "RDA 381M", "type": "text" },
+            { "key": "type", "value": "CAR", "type": "text" },
+            { "key": "driverName", "value": "Test Driver", "type": "text" },
+            { "key": "slotId", "value": "1", "type": "text" }
+          ]
+        },
+        "url": "{{baseUrl}}/sessions"
+      }
+    },
+    {
+      "name": "Checkout Cash",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"method\": \"CASH\"\n}" },
+        "url": "{{baseUrl}}/sessions/{{sessionId}}/checkout"
+      }
+    },
+    {
+      "name": "Confirm Mobile Money",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"success\": true\n}" },
+        "url": "{{baseUrl}}/payments/{{paymentId}}/confirm"
+      }
+    },
+    {
+      "name": "Payment Receipt",
+      "request": { "method": "GET", "url": "{{baseUrl}}/payments/{{paymentId}}/receipt" }
+    },
+    {
+      "name": "Reports",
+      "request": { "method": "GET", "url": "{{baseUrl}}/reports" }
+    },
+    {
+      "name": "Audit Logs",
+      "request": { "method": "GET", "url": "{{baseUrl}}/audit-logs" }
+    }
+  ]
+}

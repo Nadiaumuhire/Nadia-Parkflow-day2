@@ -2,8 +2,8 @@ import { useParking } from '../context/ParkingContext.jsx'
 import { Stat, PageHead } from '../components/Common.jsx'
 import { fmtTime } from '../utils.js'
 export default function Dashboard({ go }) {
-  const { stats, sessions } = useParking()
-  const pct = Math.round((stats.occupied / stats.total) * 100)
+  const { stats, sessions, floors } = useParking()
+  const pct = stats.total ? Math.round((stats.occupied / stats.total) * 100) : 0
   const hours = Array.from({ length: 10 }, (_, i) => 8 + i)
   const count = (h, k) => sessions.filter((s) => new Date(k === 'in' ? s.entry : s.exit || 0).getHours() === h).length
   const max = Math.max(1, ...hours.map((h) => count(h, 'in')))
@@ -11,7 +11,7 @@ export default function Dashboard({ go }) {
   return (<>
     <PageHead title="Dashboard" sub="Monitor parking availability and vehicle activity." action={<div className="actions"><button className="btn" onClick={() => go('records')}>View records</button><button className="btn primary" onClick={() => go('register')}>+ Register vehicle</button></div>} />
     <div className="stats">
-      <Stat label="Total parking spaces" value={stats.total} sub="Across 2 levels" />
+      <Stat label="Total parking spaces" value={stats.total} sub={`Across ${floors.length} floors`} />
       <Stat label="Available spaces" value={stats.available} sub="Ready to assign" tone="green" />
       <Stat label="Occupied spaces" value={stats.occupied} sub={`${pct}% of total capacity`} tone="orange" />
       <Stat label="Currently parked" value={stats.active} sub="Active vehicle sessions" />

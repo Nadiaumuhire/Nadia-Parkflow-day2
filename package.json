@@ -1,1 +1,54 @@
-{"name":"parkflow","version":"1.0.0","private":true,"description":"React + Vite implementation of the approved ParkFlow UI/UX design. HTML5, CSS3, JavaScript and React only; data is mock data held in React state (no backend or database).","homepage":"https://github.com/parkflow/REPOSITORY#readme","bugs":{"url":"https://github.com/parkflow/REPOSITORY/issues"},"repository":{"type":"git","url":"git+https://github.com/parkflow/REPOSITORY.git"},"license":"ISC","author":"","type":"module","main":"eslint.config.js","scripts":{"dev":"vite","build":"vite build","preview":"vite preview","lint":"eslint src","test":"vitest run"},"dependencies":{"react":"^18.3.1","react-dom":"^18.3.1"},"devDependencies":{"@eslint/js":"^9.0.0","@vitejs/plugin-react":"^4.3.0","eslint":"^9.0.0","eslint-plugin-react":"^7.37.0","eslint-plugin-react-hooks":"^5.0.0","globals":"^15.0.0","vite":"^5.4.0","vitest":"^2.0.0"}}
+{
+  "name": "parkflow",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ParkFlow parking management portal with a React frontend and MySQL API.",
+  "homepage": "https://github.com/parkflow/REPOSITORY#readme",
+  "bugs": {
+    "url": "https://github.com/parkflow/REPOSITORY/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/parkflow/REPOSITORY.git"
+  },
+  "license": "ISC",
+  "author": "",
+  "type": "module",
+  "main": "server/index.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint src server",
+    "test": "vitest run",
+    "server": "node server/index.js",
+    "start": "node server/index.js",
+    "db:setup": "mysql -u root -p < database/schema.sql",
+    "db:seed": "mysql -u root -p < database/seed.sql"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^4.22.3",
+    "express-rate-limit": "^7.5.1",
+    "helmet": "^8.3.1",
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^2.5.0",
+    "mysql2": "^3.27.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "@vitejs/plugin-react": "^4.3.0",
+    "eslint": "^9.0.0",
+    "eslint-plugin-react": "^7.37.0",
+    "eslint-plugin-react-hooks": "^5.0.0",
+    "globals": "^15.0.0",
+    "vite": "^5.4.0",
+    "vitest": "^2.0.0"
+  },
+  "keywords": []
+}

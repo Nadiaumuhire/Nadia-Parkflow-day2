@@ -1,35 +1,126 @@
-import { createContext, useContext, useState } from 'react'
-import { INITIAL, SLOTS, USERS, PASSWORD } from '../data.js'
-import { normPlate, validPlate, validPhone } from '../utils.js'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { api } from '../api.js'
 const Ctx = createContext(null)
 export const useParking = () => useContext(Ctx)
+
 export function ParkingProvider({ children }) {
-  const [sessions, setSessions] = useState(INITIAL)
+  const [sessions, setSessions] = useState([])
+  const [slots, setSlots] = useState([])
+  const [floors, setFloors] = useState([])
+  const [stats, setStats] = useState({ total: 0, occupied: 0, available: 0, active: 0 })
   const [user, setUser] = useState(null)
-  const parked = sessions.filter((s) => s.status === 'Parked')
-  const taken = new Set(parked.map((s) => s.slot))
-  const stats = { total: SLOTS.length, occupied: taken.size, available: SLOTS.length - taken.size, active: parked.length }
-  const login = (id, pw, role) => {
-    const u = USERS.find((x) => x.email === id.trim().toLowerCase() || x.phone === id.replace(/\s/g, ''))
-    if (!u) return 'No account matches that email or phone number.'
-    if (pw !== PASSWORD) return 'Incorrect password. Try again.'
-    if (u.role !== role) return 'These sign-in details do not match the selected role.'
-    setUser({ ...u, key: u.key || u.role }); return null
+  const [ready, setReady] = useState(false)
+  const [loadError, setLoadError] = useState('')
+
+  const refreshData = useCallback(async () => {
+    const [dashboard, sessionRows, slotRows, floorRows] = await Promise.all([
+      api('/dashboard'),
+      api('/sessions'),
+      api('/slots'),
+      api('/floors')
+    ])
+    setStats(dashboard)
+    setSessions(sessionRows)
+    setSlots(slotRows.map((slot) => ({
+      id: slot.slot_id,
+      floorId: slot.floor_id,
+      level: slot.floor_name,
+      label: slot.slot_number,
+      type: slot.slot_type,
+      status: slot.slot_status,
+      plate: slot.plate_number,
+      ticket: slot.ticket_number,
+      entry: slot.entry_time,
+      vehicleType: slot.vehicle_type,
+      owner: slot.driver_name,
+      phone: slot.driver_phone
+    })))
+    setFloors(floorRows.map((floor) => ({ id: floor.floor_id, name: floor.floor_name, slotCount: Number(floor.slot_count) })))
+    setLoadError('')
+  }, [])
+
+  useEffect(() => {
+    let active = true
+    api('/auth/me')
+      .then(({ user: currentUser }) => { if (active) setUser(currentUser) })
+      .catch((error) => { if (active && error.status !== 401) setLoadError(error.message) })
+      .finally(() => { if (active) setReady(true) })
+    return () => { active = false }
+  }, [])
+
+  useEffect(() => {
+    if (!user) return
+    refreshData().catch((error) => setLoadError(error.message))
+  }, [user, refreshData])
+
+  const parked = useMemo(() => sessions.filter((session) => session.status === 'Parked'), [sessions])
+  const taken = useMemo(() => new Set(slots.filter((slot) => slot.status === 'OCCUPIED').map((slot) => slot.id)), [slots])
+
+  const login = async (identifier, password, roleId) => {
+    try {
+      const { user: signedIn } = await api('/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ identifier, password, roleId: Number(roleId) })
+      })
+      setUser(signedIn)
+      setLoadError('')
+      return null
+    } catch (error) {
+      return error.message
+    }
   }
-  const register = (f) => {
-    const errors = {}
-    const plate = normPlate(f.plate)
-    if (!validPlate(plate)) errors.plate = 'Use a plate like RDA 381M.'
-    else if (parked.some((s) => s.plate === plate)) errors.plate = 'This plate is already parked in the garage.'
-    if (!f.owner.trim()) errors.owner = 'Enter the driver or owner name.'
-    if (!validPhone(f.phone)) errors.phone = 'Enter a valid Rwandan phone number.'
-    if (!f.slot) errors.slot = 'Select an available parking space.'
-    else if (taken.has(f.slot)) errors.slot = 'That space is already occupied.'
-    if (Object.keys(errors).length) return { errors }
-    const n = sessions.length + 1
-    const s = { id: n, ref: `PF-${1000 + n}`, plate, type: f.type, owner: f.owner.trim(), phone: f.phone, slot: f.slot, entry: new Date().toISOString(), exit: null, status: 'Parked', photo: f.photo }
-    setSessions([s, ...sessions]); return { session: s }
+
+  const logout = async () => {
+    try {
+      await api('/auth/logout', { method: 'POST' })
+      setLoadError('')
+    } catch (error) {
+      setLoadError(error.message)
+    } finally {
+      setUser(null)
+      setSessions([])
+      setSlots([])
+      setFloors([])
+      setStats({ total: 0, occupied: 0, available: 0, active: 0 })
+    }
   }
-  const exitVehicle = (id) => setSessions(sessions.map((s) => (s.id === id ? { ...s, status: 'Exited', exit: new Date().toISOString() } : s)))
-  return <Ctx.Provider value={{ sessions, parked, taken, stats, user, login, logout: () => setUser(null), register, exitVehicle }}>{children}</Ctx.Provider>
+
+  const register = async (form) => {
+    const body = new FormData()
+    body.set('plate', form.plate)
+    body.set('type', form.type)
+    body.set('driverName', form.owner)
+    body.set('phone', form.phone)
+    body.set('slotId', form.slot)
+    if (form.photo) body.set('photo', form.photo)
+    const session = await api('/sessions', { method: 'POST', body })
+    await refreshData()
+    return { session }
+  }
+
+  const checkout = async (sessionId, method, transactionReference) => {
+    const receipt = await api(`/sessions/${sessionId}/checkout`, {
+      method: 'POST',
+      body: JSON.stringify({ method, transactionReference })
+    })
+    await refreshData()
+    return receipt
+  }
+
+  const quote = (sessionId) => api(`/sessions/${sessionId}/quote`)
+
+  const confirmPayment = async (paymentId, success) => {
+    const receipt = await api(`/payments/${paymentId}/confirm`, {
+      method: 'POST',
+      body: JSON.stringify({ success })
+    })
+    await refreshData()
+    return receipt
+  }
+
+  const value = {
+    sessions, slots, floors, parked, taken, stats, user, ready, loadError,
+    login, logout, register, checkout, quote, confirmPayment, refreshData
+  }
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }

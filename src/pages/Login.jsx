@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useParking } from '../context/ParkingContext.jsx'
+import { api } from '../api.js'
 import LotIllustration from '../components/LotIllustration.jsx'
 const Ico = ({ children }) => <svg className="lg-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
 const Mail = () => <Ico><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" /></Ico>
@@ -8,9 +9,15 @@ const Eye = ({ off }) => <Ico><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 1
 const Shield = () => <Ico><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z" /><path d="M9 12l2 2 4-4" /></Ico>
 const Logo = () => <div className="lg-brand"><span className="lg-logo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#0f1b3d" strokeWidth="3.2" strokeLinejoin="round" aria-hidden="true"><path d="M8 20V4h5a5 5 0 010 10H8" /></svg></span>ParkFlow</div>
 export default function Login() {
-  const { login } = useParking()
-  const [role, setRole] = useState(''), [id, setId] = useState(''), [pw, setPw] = useState(''), [show, setShow] = useState(false), [err, setErr] = useState({})
-  const submit = (e) => {
+  const { login, loadError } = useParking()
+  const [roles, setRoles] = useState([]), [role, setRole] = useState(''), [id, setId] = useState(''), [pw, setPw] = useState('')
+  const [show, setShow] = useState(false), [err, setErr] = useState({}), [submitting, setSubmitting] = useState(false)
+  useEffect(() => {
+    api('/auth/roles')
+      .then(setRoles)
+      .catch((error) => setErr((current) => ({ ...current, form: error.message })))
+  }, [])
+  const submit = async (e) => {
     e.preventDefault()
     const er = {}
     if (!role) er.role = 'Choose your role.'
@@ -18,7 +25,12 @@ export default function Login() {
     else if (!/^\S+@\S+\.\S+$/.test(id) && !/^\+?\d{9,13}$/.test(id.replace(/\s/g, ''))) er.id = 'Enter a valid email or phone number.'
     if (!pw) er.pw = 'Enter your password.'
     else if (pw.length < 6) er.pw = 'Password must be at least 6 characters.'
-    if (!er.role && !er.id && !er.pw) { const m = login(id, pw, role); if (m) er.form = m }
+    if (!er.role && !er.id && !er.pw) {
+      setSubmitting(true)
+      const message = await login(id, pw, role)
+      if (message) er.form = message
+      setSubmitting(false)
+    }
     setErr(er)
   }
   return (
@@ -38,11 +50,11 @@ export default function Login() {
         <form className="lg-form" onSubmit={submit} noValidate autoComplete="off">
           <div className="lg-mbrand"><Logo /></div>
           <h2>Welcome back</h2><p className="lg-sub">Sign in to start your parking shift.</p>
-          {err.form && <div className="alert" role="alert">{err.form}</div>}
+          {(err.form || loadError) && <div className="notice" role="alert">{err.form || loadError}</div>}
           <label className="lg-field"><span>Sign in as</span>
             <select value={role} onChange={(e) => setRole(e.target.value)} name="parkflow-login-role">
               <option value="">Choose your role</option>
-              {[...new Set(['Owner', 'Manager', 'Parking attendant', 'Cashier'])].map((item) => <option key={item} value={item}>{item}</option>)}
+              {roles.map((item) => <option key={item.role_id} value={item.role_id}>{item.role_name}</option>)}
             </select>
             {err.role && <em role="alert">{err.role}</em>}</label>
           <label className="lg-field"><span>Email or phone number</span>
@@ -53,7 +65,7 @@ export default function Login() {
               <button type="button" className="lg-eye" aria-label={show ? 'Hide password' : 'Show password'} onClick={() => setShow(!show)}><Eye off={show} /></button></div>
             {err.pw && <em role="alert">{err.pw}</em>}</label>
           <div className="lg-row"><label className="lg-check"><input type="checkbox" />Remember me</label><a href="#forgot">Forgot password?</a></div>
-          <button className="lg-btn">Sign in <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
+          <button className="lg-btn" disabled={submitting || !roles.length}>{submitting ? 'Signing in…' : 'Sign in'} <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
           <p className="lg-note"><Shield />For authorized parking attendants only</p>
         </form>
       </div>
