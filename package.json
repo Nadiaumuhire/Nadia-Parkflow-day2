@@ -23,6 +23,7 @@
     "test": "vitest run",
     "server": "node server/index.js",
     "start": "node server/index.js",
+    "db:setup:railway": "node server/setupDatabase.js",
     "db:setup": "mysql -u root -p < database/schema.sql",
     "db:seed": "mysql -u root -p < database/seed.sql"
   },
